@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: petronexa
+      POSTGRES_USER: petronexa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-petronexa_dev_password}
+    volumes: [petronexa_pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petronexa -d petronexa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://petronexa:${POSTGRES_PASSWORD:-petronexa_dev_password}@db:5432/petronexa
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: ["./backend:/app"]
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    depends_on: [backend]
+    volumes: ["./frontend:/app", "/app/node_modules"]
+volumes:
+  petronexa_pgdata:
