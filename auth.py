@@ -1,23 +1,27 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, or_
-from sqlalchemy.orm import Session
-from app.core.database import get_db
-from app.core.security import hash_password, verify_password, create_access_token
-from app.models.user import User
-from app.schemas.auth import RegisterRequest, UserResponse, TokenResponse
-router = APIRouter()
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
-    exists = db.scalar(select(User).where(or_(User.email == payload.email, User.username == payload.username)))
-    if exists: raise HTTPException(status_code=409, detail="Email or username already registered")
-    user = User(full_name=payload.full_name, email=payload.email, username=payload.username,
-                password_hash=hash_password(payload.password), account_type=payload.account_type,
-                organisation=payload.organisation)
-    db.add(user); db.commit(); db.refresh(user)
-    return user
-@router.post("/login", response_model=TokenResponse)
-def login(username: str, password: str, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.username == username))
-    if not user or not user.is_active or not verify_password(password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid username or password")
-    return TokenResponse(access_token=create_access_token(str(user.id)))
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
+
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=160)
+    email: EmailStr
+    username: str = Field(min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
+    password: str = Field(min_length=10, max_length=128)
+    account_type: str = Field(pattern=r"^(student|professional)$")
+    organisation: str | None = Field(default=None, max_length=180)
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: int
+    full_name: str
+    email: EmailStr
+    username: str
+    account_type: str
+    organisation: str | None
+    model_config = ConfigDict(from_attributes=True)
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse

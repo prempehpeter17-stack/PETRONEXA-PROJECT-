@@ -1,14 +1,18 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
+
 class Settings(BaseSettings):
-    APP_NAME: str = "PetroNexa"
-    APP_ENV: str = "development"
-    API_V1_PREFIX: str = "/api/v1"
-    SECRET_KEY: str = "development-only-change-this"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    DATABASE_URL: str = "postgresql+psycopg://petronexa:petronexa_dev_password@localhost:5432/petronexa"
-    CORS_ORIGINS: str = "http://localhost:5173"
-    @property
-    def cors_origins(self):
-        return [x.strip() for x in self.CORS_ORIGINS.split(",") if x.strip()]
+    app_name: str = "PetroNexa"
+    app_env: str = "production"
+    api_v1_prefix: str = "/api/v1"
+    secret_key: str
+    access_token_expire_minutes: int = 60
+    database_url: str
+    cors_origins: str = "http://localhost:5173"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
 settings = Settings()

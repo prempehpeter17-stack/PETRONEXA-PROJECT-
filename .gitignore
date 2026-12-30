@@ -1,1 +1,10 @@
-.env\n.venv/\n__pycache__/\n*.py[cod]\n.pytest_cache/\nnode_modules/\ndist/\n
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+.DS_Store

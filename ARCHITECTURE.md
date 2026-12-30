@@ -1,18 +1,9 @@
-# Architecture decisions
-- React + TypeScript + Vite: presentation and browser interactions.
-- FastAPI: API, validation, authentication and authorisation.
-- PostgreSQL: persistent records.
-- SQLAlchemy 2: database access; Alembic: schema migrations.
-- Engineering domains remain independent and deterministic.
-- AI may explain validated outputs but must not replace calculation engines.
+# PetroNexa architecture
+- `frontend/`: React + TypeScript + Vite user interface.
+- `backend/app/api/`: API routes and authentication dependencies.
+- `backend/app/core/`: settings, database and security.
+- `backend/app/models/`: SQLAlchemy persistence models.
+- `backend/app/services/engineering.py`: deterministic calculation functions.
+- Supabase PostgreSQL: persistent database; credentials remain backend-only.
 
-## Domain packages
-Drilling, reservoir, production, cementing, petrophysics and general calculators.
-
-## Required calculation contract
-Typed inputs; unit validation; documented equations and assumptions; typed outputs;
-intermediate steps; warnings; calculation-engine version; reference cases and boundary tests.
-
-## Production hardening still required
-HTTPS, secure token lifecycle, rate limiting, email verification, password reset,
-role-based access control, audit logs, secret rotation, backups, monitoring and security review.
+Calculation API contract: typed module key, numeric input object, deterministic result object including equations and assumptions. AI is not used to generate or modify numeric outputs.
